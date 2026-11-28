@@ -1,5 +1,5 @@
 #define MyAppName "PJU Network Tester"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "Julius Pollag"
 #define MyAppExeName "PjuNetworkTester.exe"
 #define MyAppId "{{7C5F2D87-9A7F-48F5-AC2E-68026C74F0D4}"

@@ -1,0 +1,131 @@
+name: Versioned Release
+
+on:
+  push:
+    branches:
+      - 'release/v[0-9]+.[0-9]+.[0-9]+'
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: versioned-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test and build Windows x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet test PJU-Network-Scan.slnx --configuration Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/publish-windows.ps1
+          $expected = ($env:GITHUB_REF_NAME -replace '^(release/)?v', '') + '.0'
+          $actual = (Get-Item artifacts/win-x64/PjuNetworkTester.exe).VersionInfo.FileVersion
+          if ($actual -ne $expected) { throw "Windows executable version mismatch: $actual != $expected" }
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/build-installer.ps1 -SkipPublish -InnoSetupCompiler 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+      - name: Smoke-test Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-Item installer/output/PJU-Network-Tester-Setup.exe
+          $dir = Join-Path $env:RUNNER_TEMP 'pju-install-smoke'
+          $setup = Start-Process -FilePath $installer.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$dir`"") -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installer exited $($setup.ExitCode)" }
+          $app = Get-Item (Join-Path $dir 'PjuNetworkTester.exe')
+          $expected = ($env:GITHUB_REF_NAME -replace '^(release/)?v', '') + '.0'
+          if ($app.VersionInfo.FileVersion -ne $expected) { throw "Unexpected installed version" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-installer
+          path: installer/output/PJU-Network-Tester-Setup.exe
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test and build Linux x64
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#release/}
+          version=${version#v}
+          grep -Fq "<Version>${version}</Version>" src/PjuNetworkTester/PjuNetworkTester.csproj
+          dotnet test tests/PjuNetworkTester.Core.Tests/PjuNetworkTester.Core.Tests.csproj -c Release
+          dotnet publish src/PjuNetworkTester/PjuNetworkTester.csproj -c Release -r linux-x64 \
+            --self-contained true -p:RuntimeIdentifiers=linux-x64 -o "$RUNNER_TEMP/pju-publish"
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends flatpak
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive --no-related -y flathub org.freedesktop.Platform//25.08
+          packaging/flatpak/build.sh "$RUNNER_TEMP/pju-publish" dist
+      - name: Check Flatpak installation
+        run: |
+          set -euo pipefail
+          flatpak install --user --noninteractive --no-related -y --bundle dist/de.jqpollag.PjuNetworkTester-x86_64.flatpak
+          permissions=$(flatpak info --user --show-permissions de.jqpollag.PjuNetworkTester)
+          printf '%s\n' "$permissions"
+          grep -Fxq 'shared=network;ipc;' <<< "$permissions"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-flatpak
+          path: dist/de.jqpollag.PjuNetworkTester-x86_64.flatpak
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-installer
+          path: release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: linux-flatpak
+          path: release
+      - name: Create release with both verified build artifacts
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          windows=PJU-Network-Tester-Setup.exe
+          linux=de.jqpollag.PjuNetworkTester-x86_64.flatpak
+          test -s "$windows"
+          test -s "$linux"
+          sha256sum "$windows" "$linux" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+            --title "PJU Network Tester $GITHUB_REF_NAME" \
+            --notes-file - "$windows" "$linux" SHA256SUMS <<'NOTES'
+          - **Windows x64:** `PJU-Network-Tester-Setup.exe` herunterladen und ausführen.
+          - **Linux x86_64:** `de.jqpollag.PjuNetworkTester-x86_64.flatpak` herunterladen und mit `flatpak install --user ./de.jqpollag.PjuNetworkTester-x86_64.flatpak` installieren. Flatpak kann bei Bedarf die Laufzeit von Flathub nachladen. Zum Ersetzen der früheren Testversion zusätzlich `--reinstall` verwenden.
+          - **Linux-Fix:** IPv4-Ping funktioniert ohne ein externes `ping` und ohne zusätzliche Flatpak-Berechtigungen. Die MAC-Erkennung ist im Flatpak noch nicht verfügbar.
+          - `SHA256SUMS` enthält die Prüfsummen beider Downloads.
+          NOTES
