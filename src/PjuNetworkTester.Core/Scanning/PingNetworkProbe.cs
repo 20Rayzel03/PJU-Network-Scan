@@ -8,12 +8,21 @@ public sealed class PingNetworkProbe : INetworkProbe
 {
     public async Task<ProbeResult> ProbeAsync(IPAddress address, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        using var ping = new Ping();
-
         try
         {
-            var reply = await ping.SendPingAsync(address, (int)Math.Clamp(timeout.TotalMilliseconds, 1, int.MaxValue))
-                .WaitAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            var timeoutMs = (int)Math.Clamp(timeout.TotalMilliseconds, 1, int.MaxValue);
+            if (OperatingSystem.IsLinux() && address.AddressFamily == AddressFamily.InterNetwork && File.Exists("/.flatpak-info"))
+            {
+                // In Flatpak .NET's fallback can require a /usr/bin/ping that is not available.
+                var roundtripTime = await LinuxIcmpEcho.SendAsync(address, TimeSpan.FromMilliseconds(timeoutMs), cancellationToken);
+                return roundtripTime is long ms
+                    ? ProbeResult.Online(ms, await TryReverseDnsAsync(address, cancellationToken))
+                    : ProbeResult.Offline();
+            }
+
+            using var ping = new Ping();
+            var reply = await ping.SendPingAsync(address, timeoutMs).WaitAsync(cancellationToken);
             if (reply.Status != IPStatus.Success)
             {
                 return ProbeResult.Offline();

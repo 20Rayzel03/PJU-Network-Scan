@@ -1,7 +1,7 @@
 # Flatpak-Packaging (Linux x86_64)
 
 Erzeugt ein lokales `.flatpak`-Bundle `de.jqpollag.PjuNetworkTester`.
-Nicht für Flathub gedacht, kein Auto-Update. Scanner, Windows-Build und CI bleiben unverändert.
+Nicht für Flathub gedacht, kein Auto-Update. Der Windows-Build verwendet weiterhin den bisherigen Ping-Code.
 
 ## Voraussetzungen
 
@@ -53,11 +53,11 @@ flatpak run --user --command=sh de.jqpollag.PjuNetworkTester -c \
 flatpak run --user de.jqpollag.PjuNetworkTester
 ```
 
-Funktionsprüfung im UI nur gegen Loopback (`127.0.0.1`) bzw. synthetische Ziele, keine Live-LAN-Scans. Die bestehenden Unit-Tests laufen weiterhin außerhalb des Flatpaks per `dotnet test`.
+Für die Funktionsprüfung im UI `127.0.0.1` als einziges Ziel eingeben. Erwartet: eine Online-Adresse. Die bestehenden Unit-Tests laufen weiterhin außerhalb des Flatpaks per `dotnet test`.
 
 ## Grenzen der ersten Fassung
 
 - **MAC-Lookup:** Der Scanner ruft `ip neighbor` und optional `arp -a` auf. Beide sind in `org.freedesktop.Platform` in der geprüften Version der Runtime nicht enthalten. MAC-Adressen bleiben dann leer. Das ist bewusst so: Es gibt weder Host-Zugriff noch einen privilegierten Helper.
-- **ICMP:** Falls der Scanner Ping nutzt, hängt das vom Host ab (`net.ipv4.ping_group_range`). Raw-Sockets stehen im Sandbox nicht zur Verfügung.
+- **ICMP:** Das Flatpak verwendet für IPv4 unprivilegierte ICMP-Datagramm-Sockets, kein externes `ping`. Es benötigt keine zusätzlichen Flatpak-Freigaben und kein `sudo`. Der Kernel muss ICMP-Datagramm-Sockets für die Nutzergruppe zulassen (`net.ipv4.ping_group_range`); Ziele, die nicht auf ICMP antworten, bleiben als offline markiert.
 - **Grafik:** Nur X11/XWayland plus IPC. Die Testversion fordert keinen direkten Zugriff auf die GPU an.
 - **Kein Zugriff auf:** Home, Host-Dateisystem, Session- und Systembus, Geräte.
