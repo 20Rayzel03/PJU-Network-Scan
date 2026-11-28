@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PJU Network Tester
+Comment=Inventory and test devices on the local network
+Comment[de]=Geräte im lokalen Netzwerk inventarisieren und prüfen
+Exec=pju-network-tester
+Icon=de.jqpollag.PjuNetworkTester
+Terminal=false
+Categories=Network;Utility;
+Keywords=network;scan;inventory;LAN;
