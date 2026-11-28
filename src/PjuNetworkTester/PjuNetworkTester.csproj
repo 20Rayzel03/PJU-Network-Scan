@@ -8,9 +8,9 @@
     <ApplicationIcon>Assets\pju-logo.ico</ApplicationIcon>
     <AssemblyName>PjuNetworkTester</AssemblyName>
     <RootNamespace>PjuNetworkTester</RootNamespace>
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
-    <FileVersion>0.1.0.0</FileVersion>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
     <Product>PJU Network Tester</Product>
     <Authors>Julius Pollag</Authors>
     <Company>Julius Pollag</Company>
