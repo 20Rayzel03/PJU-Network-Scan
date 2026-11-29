@@ -1,6 +1,6 @@
-# Zwei-PC-Verbindungstest (Vorschau)
+# Zwei-PC-Verbindungstest (ab v0.5.0)
 
-Die App auf beiden PCs starten und den Reiter **Verbindungstest** öffnen. Zum lokalen Ausprobieren den Branch `feat/two-pc-connectivity` mit dem .NET-10-SDK aus dem Repository-Ordner starten:
+Die App auf beiden PCs [installieren](../README.md#installation) und den Reiter **Verbindungstest** öffnen. Wer stattdessen aus dem Quellcode starten möchte, kann im Repository-Ordner das .NET-10-SDK verwenden:
 
 ```sh
 dotnet run --project src/PjuNetworkTester/PjuNetworkTester.csproj -c Release
@@ -12,4 +12,4 @@ dotnet run --project src/PjuNetworkTester/PjuNetworkTester.csproj -c Release
 
 Die App unterscheidet einen belegten oder nicht bindbaren Empfängerport, einen fehlenden Empfängerbericht, bestätigten Eingang und eine gültige Antwort. Aus einer fehlenden Antwort wird **nicht** automatisch auf eine Firewall-Regel geschlossen. „Antwort gesendet“ bedeutet, dass das Senden lokal gelang; erst die Beobachtung am Tester bestätigt den Rückweg. Bei TCP umfasst die gemessene Zeit den Aufbau der Testverbindung. Für eine neue Verbindung in Gegenrichtung die Rollen tauschen; eine Antwort in einer bestehenden Verbindung ist kein Test dafür.
 
-Nur private, Link-Local- oder Loopback-IPv4-Adressen und ein gekoppeltes Gegenüber werden unterstützt. Die App richtet keine Firewall-Regeln ein. Auf den Testports werden nur kurze Testwerte übertragen, keine Nutzdaten. Der Code gilt zum einmaligen Koppeln für bis zu zwei Minuten; Sitzungen enden auch nach Inaktivität. Ein Durchsatztest und IPv6 sind noch nicht enthalten. Die Vorschau ist nicht Teil des bereits veröffentlichten Releases v0.2.0.
+Nur private, Link-Local- oder Loopback-IPv4-Adressen und ein gekoppeltes Gegenüber werden unterstützt. Die App richtet keine Firewall-Regeln ein. Auf den Testports werden nur kurze Testwerte übertragen, keine Nutzdaten. Der Code gilt zum einmaligen Koppeln für bis zu zwei Minuten; Sitzungen enden auch nach Inaktivität. Ein Durchsatztest und IPv6 sind noch nicht enthalten.

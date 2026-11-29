@@ -7,7 +7,7 @@ PJU Network Tester ist eine Desktop-App für Windows und Linux. Sie hilft dir, G
 
 ## Installation
 
-Lade das passende Paket aus den [GitHub-Releases](https://github.com/20Rayzel03/PJU-Network-Scan/releases) herunter. Der Zwei-PC-Verbindungstest ist in `v0.2.0` noch nicht enthalten. Für den aktuellen Quellstand gibt es eine [Build-Anleitung zum Verbindungstest](docs/two-pc-connectivity.md).
+Lade das passende Paket aus den [GitHub-Releases](https://github.com/20Rayzel03/PJU-Network-Scan/releases) herunter. Für den Zwei-PC-Verbindungstest brauchst du `v0.5.0` oder neuer auf beiden PCs.
 
 - **Windows x64:** `PJU-Network-Tester-Setup.exe` ausführen und danach **PJU Network Tester** über das Startmenü öffnen.
 - **Linux x86_64:** `de.jqpollag.PjuNetworkTester-x86_64.flatpak` herunterladen und im Download-Ordner ausführen:

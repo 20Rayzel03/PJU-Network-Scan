@@ -124,8 +124,16 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
             --title "PJU Network Tester $GITHUB_REF_NAME" \
             --notes-file - "$windows" "$linux" SHA256SUMS <<'NOTES'
+          ## Neu in dieser Version
+
+          Im Reiter **Verbindungstest** können zwei PCs nach einer Kopplung per IPv4-Adresse, Steuerport und Einmalcode einen ausgewählten TCP- oder UDP-Port testen. Die App zeigt getrennt, ob Testdaten beim Empfänger ankommen und ob der Tester eine gültige Antwort erhält. Sie ändert keine Firewall-Regeln; eine fehlende Antwort allein zeigt nicht die Ursache.
+
+          [Anleitung: Installation und Bedienung](https://github.com/20Rayzel03/PJU-Network-Scan/tree/v0.5.0#readme)
+
+          ## Downloads
+
           - **Windows x64:** `PJU-Network-Tester-Setup.exe` herunterladen und ausführen.
           - **Linux x86_64:** `de.jqpollag.PjuNetworkTester-x86_64.flatpak` herunterladen und mit `flatpak install --user ./de.jqpollag.PjuNetworkTester-x86_64.flatpak` installieren. Flatpak kann bei Bedarf die Laufzeit von Flathub nachladen. Zum Ersetzen der früheren Testversion zusätzlich `--reinstall` verwenden.
-          - **Linux-Fix:** IPv4-Ping funktioniert ohne ein externes `ping` und ohne zusätzliche Flatpak-Berechtigungen. Die MAC-Erkennung ist im Flatpak noch nicht verfügbar.
+          - **Linux-Hinweis:** Die MAC-Erkennung ist im Flatpak noch nicht verfügbar.
           - `SHA256SUMS` enthält die Prüfsummen beider Downloads.
           NOTES
