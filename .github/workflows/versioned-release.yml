@@ -126,9 +126,11 @@ jobs:
             --notes-file - "$windows" "$linux" SHA256SUMS <<'NOTES'
           ## Neu in dieser Version
 
-          Im Reiter **Verbindungstest** können zwei PCs nach einer Kopplung per IPv4-Adresse, Steuerport und Einmalcode einen ausgewählten TCP- oder UDP-Port testen. Die App zeigt getrennt, ob Testdaten beim Empfänger ankommen und ob der Tester eine gültige Antwort erhält. Sie ändert keine Firewall-Regeln; eine fehlende Antwort allein zeigt nicht die Ursache.
+          - Der neue Reiter **Einstellungen** steht rechts neben **Verbindungstest**.
+          - **Sprache:** Deutsch und Englisch. **Design:** Dunkel und Hell.
+          - Änderungen werden sofort übernommen und bleiben nach einem Neustart erhalten.
 
-          [Anleitung: Installation und Bedienung](https://github.com/20Rayzel03/PJU-Network-Scan/tree/v0.5.0#readme)
+          [Anleitung: Installation und Bedienung](https://github.com/20Rayzel03/PJU-Network-Scan/tree/v0.5.2#readme)
 
           ## Downloads
 

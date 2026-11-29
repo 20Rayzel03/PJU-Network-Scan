@@ -4,10 +4,11 @@ PJU Network Tester ist eine Desktop-App für Windows und Linux. Sie hilft dir, G
 
 - **IP-Scanner:** Findet Geräte, die auf Ping antworten, und zeigt IP-Adresse, Antwortzeit, Hostname sowie – soweit ermittelbar – MAC-Adresse und Hersteller. Die Ergebnisliste lässt sich als Excel-Datei (`.xlsx`) exportieren.
 - **Verbindungstest:** Zwei laufende App-Instanzen testen gemeinsam einen ausgewählten TCP- oder UDP-Port. Die App zeigt getrennt an, ob die Testdaten beim Empfänger ankamen und ob der Tester die Antwort erhielt.
+- **Einstellungen:** Sprache und helles oder dunkles Design wechseln.
 
 ## Installation
 
-Lade das passende Paket aus den [GitHub-Releases](https://github.com/20Rayzel03/PJU-Network-Scan/releases) herunter. Für den Zwei-PC-Verbindungstest brauchst du `v0.5.0` oder neuer auf beiden PCs.
+Lade das passende Paket aus dem [GitHub-Release v0.5.2](https://github.com/20Rayzel03/PJU-Network-Scan/releases/tag/v0.5.2) herunter. Für den Zwei-PC-Verbindungstest brauchst du `v0.5.0` oder neuer auf beiden PCs.
 
 - **Windows x64:** `PJU-Network-Tester-Setup.exe` ausführen und danach **PJU Network Tester** über das Startmenü öffnen.
 - **Linux x86_64:** `de.jqpollag.PjuNetworkTester-x86_64.flatpak` herunterladen und im Download-Ordner ausführen:
@@ -18,6 +19,8 @@ Lade das passende Paket aus den [GitHub-Releases](https://github.com/20Rayzel03/
   ```
 
   Falls die Laufzeit fehlt, kann Flatpak sie von Flathub nachladen. Für die Installation brauchst du kein `sudo` und keine zusätzlichen Flatpak-Freigaben.
+
+  Für ein Update schließe zuerst die alte App. Lade die neue Datei herunter und ergänze beim ersten Befehl `--reinstall`.
 
 ## Geräte finden: IP-Scanner
 
@@ -42,6 +45,10 @@ Starte auf beiden Rechnern eine App-Version mit dem Reiter **Verbindungstest**. 
 - **Keine Bestätigung:** Fehlende Antworten oder Berichte beweisen weder eine Firewall-Sperre noch einen Kabeldefekt. Meldet der Empfänger einen belegten Port, konnte der Test auf diesem Port gar nicht starten.
 
 Wenn du prüfen willst, ob PC A seinerseits eine **neue** TCP-Verbindung zu PC B aufbauen kann, tausche die Rollen. Eine Antwort in einer bestehenden TCP-Verbindung ist dafür kein Nachweis. Die App ändert keine Firewall-Regeln. Der Verbindungstest prüft jeweils einen Port zwischen zwei gekoppelten Instanzen; er ist kein Portscanner und misst keinen Durchsatz.
+
+## Sprache und Design umstellen
+
+Öffne **Einstellungen** rechts neben **Verbindungstest**. Wähle unter **Sprache** `Deutsch` oder `English` und unter **Design** `Dunkel` oder `Hell`. Beides gilt sofort und wird beim nächsten Start wieder geladen. In der englischen Oberfläche heißt der Reiter **Settings**.
 
 ## Weiterführende Dokumentation
 

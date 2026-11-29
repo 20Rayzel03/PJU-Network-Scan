@@ -9,6 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/pju-logo.ico"
         Title="{Binding AppTitle}"
+        RequestedThemeVariant="{Binding WindowTheme}"
         Width="1100"
         Height="720"
         MinWidth="900"
@@ -19,20 +20,20 @@
     </Design.DataContext>
 
     <TabControl Margin="22">
-        <TabItem Header="IP-Scanner">
+        <TabItem Header="{ReflectionBinding Labels[ScannerTab]}">
     <Grid RowDefinitions="Auto,Auto,*" Margin="0,14,0,0" RowSpacing="16">
         <Grid Grid.Row="0" ColumnDefinitions="56,*" ColumnSpacing="14">
-            <Border Width="48" Height="48" CornerRadius="12" Background="#0f172a" BorderBrush="#1e3a5f" BorderThickness="1">
+            <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource PjuLogo}" BorderBrush="{DynamicResource PjuLogoBorder}" BorderThickness="1">
                 <Image Source="/Assets/pju-logo.png" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="4">
                 <TextBlock Text="{Binding AppTitle}" FontSize="30" FontWeight="Bold" />
-                <TextBlock Text="IP-Bereiche scannen, Online-Geräte finden und nicht erreichbare /24-Netze zusammenfassen." Foreground="#94a3b8" />
+                <TextBlock Text="{ReflectionBinding Labels[ScannerIntro]}" Foreground="{DynamicResource PjuSecondary}" />
             </StackPanel>
         </Grid>
 
         <Border Grid.Row="1" Classes="card">
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="12">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="12">
                 <TextBox Grid.Column="0"
                          PlaceholderText="{Binding RangePlaceholder}"
                          Text="{Binding ScanInput}" />
@@ -42,10 +43,11 @@
 
                 <CheckBox Grid.Row="1" Grid.Column="0"
                           Content="{Binding ShowOfflineAddressesText}"
+                          IsEnabled="{Binding SettingsLoaded}"
                           IsChecked="{Binding ShowOfflineAddresses}" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
                            Text="{Binding StatusText}"
-                           Foreground="#38bdf8"
+                           Foreground="{DynamicResource PjuAccent}"
                            VerticalAlignment="Center" />
                 <Grid Grid.Row="2"
                       Grid.Column="0"
@@ -62,45 +64,39 @@
                                  VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1"
                                Text="{Binding ScanProgressText}"
-                               Foreground="#38bdf8"
+                               Foreground="{DynamicResource PjuAccent}"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Right"
                                VerticalAlignment="Center" />
                 </Grid>
-                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="{Binding LanguageText}" VerticalAlignment="Center" Foreground="#94a3b8" />
-                    <ComboBox ItemsSource="{Binding LanguageOptions}"
-                              SelectedItem="{Binding SelectedLanguage}"
-                              MinWidth="140" />
-                </StackPanel>
             </Grid>
         </Border>
 
         <Border Grid.Row="2" Classes="card" Padding="0">
             <Grid RowDefinitions="Auto,*">
-                <Grid Grid.Row="0" ColumnDefinitions="70,170,220,170,170,90,*" Background="#020617" Height="42">
-                    <TextBlock Grid.Column="0" Text="Status" FontWeight="Bold" Margin="12,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="IP / Bereich" FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="Hostname" FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="3" Text="MAC-Adresse" FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="4" Text="Hersteller" FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="5" Text="Ping" FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="6" Text="Bemerkung" FontWeight="Bold" VerticalAlignment="Center" />
+                <Grid Grid.Row="0" ColumnDefinitions="70,170,220,170,170,90,*" Background="{DynamicResource PjuTableHead}" Height="42">
+                    <TextBlock Grid.Column="0" Text="{ReflectionBinding Labels[Status]}" FontWeight="Bold" Margin="12,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{ReflectionBinding Labels[AddressOrRange]}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{ReflectionBinding Labels[Hostname]}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{ReflectionBinding Labels[MacAddress]}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{ReflectionBinding Labels[Vendor]}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="{ReflectionBinding Labels[Ping]}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="6" Text="{ReflectionBinding Labels[Note]}" FontWeight="Bold" VerticalAlignment="Center" />
                 </Grid>
 
                 <ScrollViewer Grid.Row="1">
                     <ItemsControl ItemsSource="{Binding Results}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ScanResultRowViewModel">
-                                <Border BorderBrush="#1f2937" BorderThickness="0,0,0,1" Padding="0,9">
+                                <Border BorderBrush="{DynamicResource PjuDivider}" BorderThickness="0,0,0,1" Padding="0,9">
                                     <Grid ColumnDefinitions="70,170,220,170,170,90,*">
                                         <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" Margin="12,0" />
                                         <TextBlock Grid.Column="1" Text="{Binding AddressOrRange}" />
-                                        <TextBlock Grid.Column="2" Text="{Binding Hostname}" Foreground="#cbd5e1" />
-                                        <TextBlock Grid.Column="3" Text="{Binding MacAddress}" Foreground="#cbd5e1" />
-                                        <TextBlock Grid.Column="4" Text="{Binding Vendor}" Foreground="#cbd5e1" />
-                                        <TextBlock Grid.Column="5" Text="{Binding RoundtripTime}" Foreground="#cbd5e1" />
-                                        <TextBlock Grid.Column="6" Text="{Binding Note}" Foreground="#fbbf24" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Hostname}" Foreground="{DynamicResource PjuTableText}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding MacAddress}" Foreground="{DynamicResource PjuTableText}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Vendor}" Foreground="{DynamicResource PjuTableText}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding RoundtripTime}" Foreground="{DynamicResource PjuTableText}" />
+                                        <TextBlock Grid.Column="6" Text="{Binding Note}" Foreground="{DynamicResource PjuNote}" TextWrapping="Wrap" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -111,8 +107,32 @@
         </Border>
     </Grid>
         </TabItem>
-        <TabItem Header="Verbindungstest">
+        <TabItem Header="{ReflectionBinding Labels[ConnectivityTab]}">
             <views:ConnectivityView x:Name="Connectivity" />
+        </TabItem>
+        <TabItem Header="{ReflectionBinding Labels[SettingsTab]}">
+            <StackPanel Margin="0,14,0,0" Spacing="12" HorizontalAlignment="Left" Width="420">
+                <TextBlock Text="{ReflectionBinding Labels[SettingsTab]}" FontSize="22" FontWeight="SemiBold" />
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding LanguageText}" />
+                        <ComboBox x:Name="LanguageSelector" MinWidth="200"
+                                  AutomationProperties.Name="{Binding LanguageText}"
+                                  IsEnabled="{Binding SettingsLoaded}" ItemsSource="{Binding LanguageOptions}"
+                                  SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
+                        <TextBlock Text="{ReflectionBinding Labels[Theme]}" />
+                        <ComboBox x:Name="ThemeSelector" MinWidth="200"
+                                  AutomationProperties.Name="{ReflectionBinding Labels[Theme]}"
+                                  IsEnabled="{Binding SettingsLoaded}"
+                                  SelectedIndex="{Binding SelectedThemeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{ReflectionBinding Labels[Dark]}" />
+                            <ComboBoxItem Content="{ReflectionBinding Labels[Light]}" />
+                        </ComboBox>
+                        <TextBlock IsVisible="{Binding SettingsSaveFailed}" Foreground="{DynamicResource PjuNote}"
+                                   Text="{ReflectionBinding Labels[SettingsSaveError]}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </TabItem>
     </TabControl>
 </Window>

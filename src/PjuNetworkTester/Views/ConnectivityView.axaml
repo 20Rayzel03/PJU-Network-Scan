@@ -3,47 +3,47 @@
              x:Class="PjuNetworkTester.Views.ConnectivityView">
     <ScrollViewer>
         <StackPanel Margin="0,14,0,0" Spacing="12">
-            <TextBlock Text="Zwei-PC-Verbindungstest" FontSize="22" FontWeight="SemiBold" />
-            <TextBlock Text="Auf einem PC Empfang starten. Am anderen PC mit IPv4-Adresse, Steuerport und Einmalcode koppeln. Danach jeweils genau einen TCP- oder UDP-Port testen." TextWrapping="Wrap" />
-            <ComboBox x:Name="RoleBox" SelectedIndex="0" SelectionChanged="RoleChanged" AutomationProperties.Name="Rolle">
-                <ComboBoxItem Content="Tester" />
-                <ComboBoxItem Content="Empfänger" />
+            <TextBlock Text="{ReflectionBinding Labels[ConnectionTitle]}" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="{ReflectionBinding Labels[ConnectionIntro]}" TextWrapping="Wrap" />
+            <ComboBox x:Name="RoleBox" SelectedIndex="0" SelectionChanged="RoleChanged" AutomationProperties.Name="{ReflectionBinding Labels[Role]}">
+                <ComboBoxItem Content="{ReflectionBinding Labels[Tester]}" />
+                <ComboBoxItem Content="{ReflectionBinding Labels[Receiver]}" />
             </ComboBox>
             <StackPanel x:Name="ReceiverPanel" IsVisible="False" Spacing="8">
-                <TextBlock Text="Lokale Schnittstelle (IPv4)" />
+                <TextBlock Text="{ReflectionBinding Labels[LocalAddress]}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <ComboBox x:Name="LocalAddressBox" MinWidth="250" AutomationProperties.Name="Lokale Schnittstelle" />
-                    <Button Content="Aktualisieren" Click="RefreshAddresses" />
+                    <ComboBox x:Name="LocalAddressBox" MinWidth="250" AutomationProperties.Name="{ReflectionBinding Labels[LocalAddress]}" />
+                    <Button Content="{ReflectionBinding Labels[Refresh]}" Click="RefreshAddresses" />
                 </StackPanel>
-                <TextBox x:Name="ReceiverPortBox" Width="160" HorizontalAlignment="Left" Text="47070" MaxLength="5" PlaceholderText="Steuerport" AutomationProperties.Name="Steuerport Empfänger" />
+                <TextBox x:Name="ReceiverPortBox" Width="160" HorizontalAlignment="Left" Text="47070" MaxLength="5" PlaceholderText="{ReflectionBinding Labels[ControlPort]}" AutomationProperties.Name="{ReflectionBinding Labels[ControlPort]}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button x:Name="StartReceiverButton" Content="Auf Verbindung warten" Click="StartReceiver" />
-                    <Button x:Name="StopReceiverButton" Content="Empfang beenden" Click="StopReceiver" IsEnabled="False" />
+                    <Button x:Name="StartReceiverButton" Content="{ReflectionBinding Labels[WaitForPeer]}" Click="StartReceiver" />
+                    <Button x:Name="StopReceiverButton" Content="{ReflectionBinding Labels[StopReceiver]}" Click="StopReceiver" IsEnabled="False" />
                 </StackPanel>
-                <TextBox x:Name="ReceiverCodeBox" IsReadOnly="True" PlaceholderText="Hier erscheint der Einmalcode" AutomationProperties.Name="Einmalcode Empfänger" />
-                <TextBlock Text="Der Code ist zwei Minuten gültig und nur zur Weitergabe an den Tester gedacht." TextWrapping="Wrap" />
+                <TextBox x:Name="ReceiverCodeBox" IsReadOnly="True" PlaceholderText="{ReflectionBinding Labels[ReceiverCode]}" AutomationProperties.Name="{ReflectionBinding Labels[ReceiverCode]}" />
+                <TextBlock Text="{ReflectionBinding Labels[CodeHint]}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel x:Name="TesterPanel" Spacing="8">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBox x:Name="PeerBox" PlaceholderText="IPv4-Adresse des Empfängers" Width="255" MaxLength="15" AutomationProperties.Name="IPv4-Adresse des Empfängers" />
-                    <TextBox x:Name="TesterPortBox" Width="160" Text="47070" MaxLength="5" PlaceholderText="Steuerport" AutomationProperties.Name="Steuerport Tester" />
+                    <TextBox x:Name="PeerBox" PlaceholderText="{ReflectionBinding Labels[PeerAddress]}" Width="255" MaxLength="15" AutomationProperties.Name="{ReflectionBinding Labels[PeerAddress]}" />
+                    <TextBox x:Name="TesterPortBox" Width="160" Text="47070" MaxLength="5" PlaceholderText="{ReflectionBinding Labels[ControlPort]}" AutomationProperties.Name="{ReflectionBinding Labels[ControlPort]}" />
                 </StackPanel>
-                <TextBox x:Name="TesterCodeBox" PlaceholderText="Einmalcode vom Empfänger" MaxLength="75" AutomationProperties.Name="Einmalcode vom Empfänger" />
+                <TextBox x:Name="TesterCodeBox" PlaceholderText="{ReflectionBinding Labels[TesterCode]}" MaxLength="75" AutomationProperties.Name="{ReflectionBinding Labels[TesterCode]}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button x:Name="ConnectButton" Content="Koppeln" Click="ConnectTester" />
-                    <Button x:Name="DisconnectButton" Content="Trennen" Click="DisconnectTester" IsEnabled="False" />
+                    <Button x:Name="ConnectButton" Content="{ReflectionBinding Labels[Pair]}" Click="ConnectTester" />
+                    <Button x:Name="DisconnectButton" Content="{ReflectionBinding Labels[Disconnect]}" Click="DisconnectTester" IsEnabled="False" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <ComboBox x:Name="ProtocolBox" SelectedIndex="0" AutomationProperties.Name="Testprotokoll">
+                    <ComboBox x:Name="ProtocolBox" SelectedIndex="0" AutomationProperties.Name="{ReflectionBinding Labels[TestProtocol]}">
                         <ComboBoxItem Content="TCP" />
                         <ComboBoxItem Content="UDP" />
                     </ComboBox>
-                    <TextBox x:Name="TestPortBox" Width="160" Text="47071" MaxLength="5" PlaceholderText="Testport" AutomationProperties.Name="Testport" />
-                    <Button x:Name="TestButton" Content="Port testen" Click="TestPort" IsEnabled="False" />
+                    <TextBox x:Name="TestPortBox" Width="160" Text="47071" MaxLength="5" PlaceholderText="{ReflectionBinding Labels[TestPort]}" AutomationProperties.Name="{ReflectionBinding Labels[TestPort]}" />
+                    <Button x:Name="TestButton" Content="{ReflectionBinding Labels[StartTest]}" Click="TestPort" IsEnabled="False" />
                 </StackPanel>
             </StackPanel>
             <SelectableTextBlock x:Name="ConnectionStatus" TextWrapping="Wrap" Text="Es läuft kein Verbindungstest." />
-            <TextBlock Text="Keine Firewall-Regel wird automatisch geändert. Eine fehlende Antwort weist nicht allein auf die Firewall oder das Kabel hin." TextWrapping="Wrap" Opacity="0.75" />
+            <TextBlock Text="{ReflectionBinding Labels[FirewallHint]}" TextWrapping="Wrap" Opacity="0.75" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

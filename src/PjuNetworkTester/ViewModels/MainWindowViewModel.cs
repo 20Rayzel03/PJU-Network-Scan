@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PjuNetworkTester.Core.Export;
@@ -20,6 +21,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly AppSettingsStore _settingsStore = AppSettingsStore.CreateDefault();
     private readonly List<ScanDisplayRow> _currentDisplayRows = [];
     private AppLocalizer _localizer = new(AppLanguage.German);
+    private readonly SemaphoreSlim _settingsWrites = new(1);
+    private Func<string>? _scanStatus;
+    public IReadOnlyDictionary<string, string> Labels { get; private set; }
     private CancellationTokenSource? _scanCancellation;
     private CancellationTokenSource? _progressHideCancellation;
 
@@ -30,6 +34,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new LanguageOption(AppLanguage.German, "Deutsch"),
             new LanguageOption(AppLanguage.English, "English")
         ];
+        Labels = CreateLabels();
         SelectedLanguage = LanguageOptions[0];
         _ = LoadSettingsAsync();
     }
@@ -58,7 +63,21 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private LanguageOption _selectedLanguage;
 
+    [ObservableProperty]
+    private bool _settingsLoaded;
+
+    [ObservableProperty]
+    private bool _settingsSaveFailed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTheme))]
+    private int _selectedThemeIndex;
+
+    public ThemeVariant WindowTheme => SelectedThemeIndex == 1 ? ThemeVariant.Light : ThemeVariant.Dark;
+
     public IReadOnlyList<LanguageOption> LanguageOptions { get; }
+
+    private bool IsEnglish => SelectedLanguage?.Language == AppLanguage.English;
 
     public string AppTitle => _localizer.Translate(AppText.AppTitle);
 
@@ -90,11 +109,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            StatusText = _localizer.Translate(AppText.CheckingRange);
+            SetScanStatus(() => _localizer.Translate(AppText.CheckingRange));
             var range = IpRangeParser.Parse(ScanInput);
-            StatusText = SelectedLanguage.Language == AppLanguage.English
+            SetScanStatus(() => IsEnglish
                 ? $"Scan running: {range.Start} - {range.End} ({range.AddressCount} addresses)"
-                : $"Scan läuft: {range.Start} - {range.End} ({range.AddressCount} Adressen)";
+                : $"Scan läuft: {range.Start} - {range.End} ({range.AddressCount} Adressen)");
 
             var progress = new Progress<ScanProgress>(UpdateScanProgress);
             var scanResults = await _scanner.ScanAsync(range, ScanOptions.Default, _scanCancellation.Token, progress);
@@ -102,23 +121,21 @@ public partial class MainWindowViewModel : ViewModelBase
             _currentDisplayRows.Clear();
             _currentDisplayRows.AddRange(displayRows);
 
-            foreach (var row in _currentDisplayRows)
-            {
-                Results.Add(ScanResultRowViewModel.FromDisplayRow(row));
-            }
+            RefreshResults();
 
             var onlineCount = scanResults.Count(result => result.IsOnline);
-            StatusText = SelectedLanguage.Language == AppLanguage.English
-                ? $"Scan completed. Online: {onlineCount}, displayed rows: {Results.Count}"
-                : $"Scan abgeschlossen. Online: {onlineCount}, angezeigte Zeilen: {Results.Count}";
+            var displayedCount = Results.Count;
+            SetScanStatus(() => IsEnglish
+                ? $"Scan completed. Online: {onlineCount}, displayed rows: {displayedCount}"
+                : $"Scan abgeschlossen. Online: {onlineCount}, angezeigte Zeilen: {displayedCount}");
         }
         catch (OperationCanceledException)
         {
-            StatusText = SelectedLanguage.Language == AppLanguage.English ? "Scan cancelled." : "Scan abgebrochen.";
+            SetScanStatus(() => IsEnglish ? "Scan cancelled." : "Scan abgebrochen.");
         }
         catch (FormatException exception)
         {
-            StatusText = exception.Message;
+            SetScanStatus(() => IsEnglish ? "Enter a valid IPv4 address, subnet or range." : exception.Message);
         }
         finally
         {
@@ -143,15 +160,11 @@ public partial class MainWindowViewModel : ViewModelBase
                 $"PJU-Network-Scan_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xlsx");
 
             await XlsxExporter.ExportAsync(_currentDisplayRows, exportPath, CancellationToken.None);
-            StatusText = SelectedLanguage.Language == AppLanguage.English
-                ? $"Excel export saved: {exportPath}"
-                : $"Excel-Export gespeichert: {exportPath}";
+            SetScanStatus(() => IsEnglish ? $"Excel export saved: {exportPath}" : $"Excel-Export gespeichert: {exportPath}");
         }
         catch (Exception exception)
         {
-            StatusText = SelectedLanguage.Language == AppLanguage.English
-                ? $"Excel export failed: {exception.Message}"
-                : $"Excel-Export fehlgeschlagen: {exception.Message}";
+            SetScanStatus(() => IsEnglish ? $"Excel export failed: {exception.Message}" : $"Excel-Export fehlgeschlagen: {exception.Message}");
         }
     }
 
@@ -176,18 +189,38 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         _localizer = new AppLocalizer(value.Language);
+        Labels = CreateLabels();
+        OnPropertyChanged(nameof(Labels));
         NotifyLocalizedPropertiesChanged();
-        if (StatusText is "Bereit." or "Ready.")
-        {
-            StatusText = _localizer.Translate(AppText.Ready);
-        }
+        StatusText = _scanStatus?.Invoke() ?? _localizer.Translate(AppText.Ready);
+        if (_currentDisplayRows.Count > 0)
+            RefreshResults();
 
         _ = SaveSettingsAsync();
+    }
+
+    partial void OnSelectedThemeIndexChanged(int value)
+    {
+        if (value is 0 or 1)
+            _ = SaveSettingsAsync();
     }
 
     partial void OnShowOfflineAddressesChanged(bool value)
     {
         _ = SaveSettingsAsync();
+    }
+
+    private void SetScanStatus(Func<string> format)
+    {
+        _scanStatus = format;
+        StatusText = format();
+    }
+
+    private void RefreshResults()
+    {
+        Results.Clear();
+        foreach (var row in _currentDisplayRows)
+            Results.Add(ScanResultRowViewModel.FromDisplayRow(row, IsEnglish));
     }
 
     private void UpdateScanProgress(ScanProgress progress)
@@ -244,19 +277,43 @@ public partial class MainWindowViewModel : ViewModelBase
             var language = LanguageOptions.FirstOrDefault(option => option.Language == settings.Language) ?? LanguageOptions[0];
             SelectedLanguage = language;
             ShowOfflineAddresses = settings.ShowOfflineAddresses;
-            StatusText = _localizer.Translate(AppText.Ready);
+            SelectedThemeIndex = settings.Theme == AppTheme.Light ? 1 : 0;
         }
-        catch
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
-            StatusText = _localizer.Translate(AppText.Ready);
+            // Keep defaults if the settings file cannot be read.
+        }
+        finally
+        {
+            SettingsLoaded = true;
         }
     }
 
-    private Task SaveSettingsAsync()
+    private async Task SaveSettingsAsync()
     {
-        var settings = new AppSettings(SelectedLanguage.Language, ShowOfflineAddresses);
-        return _settingsStore.SaveAsync(settings, CancellationToken.None);
+        if (!SettingsLoaded || SelectedLanguage is null)
+            return;
+
+        await _settingsWrites.WaitAsync();
+        try
+        {
+            var settings = new AppSettings(SelectedLanguage.Language, ShowOfflineAddresses,
+                SelectedThemeIndex == 1 ? AppTheme.Light : AppTheme.Dark);
+            await _settingsStore.SaveAsync(settings);
+            SettingsSaveFailed = false;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            SettingsSaveFailed = true;
+        }
+        finally
+        {
+            _settingsWrites.Release();
+        }
     }
+
+    private IReadOnlyDictionary<string, string> CreateLabels() =>
+        Enum.GetValues<AppText>().ToDictionary(key => key.ToString(), _localizer.Translate);
 
     private void NotifyLocalizedPropertiesChanged()
     {
@@ -297,7 +354,7 @@ public sealed class ScanResultRowViewModel
 
     public required string Note { get; init; }
 
-    public static ScanResultRowViewModel FromDisplayRow(ScanDisplayRow row)
+    public static ScanResultRowViewModel FromDisplayRow(ScanDisplayRow row, bool english)
     {
         return new ScanResultRowViewModel
         {
@@ -313,7 +370,9 @@ public sealed class ScanResultRowViewModel
             MacAddress = row.MacAddress ?? "—",
             Vendor = row.Vendor ?? "—",
             RoundtripTime = row.RoundtripTimeMs is null ? "—" : $"{row.RoundtripTimeMs} ms",
-            Note = row.Note ?? ""
+            Note = english && row.Status == ScanDisplayStatus.UnreachableSubnet
+                ? "No addresses in this range responded."
+                : row.Note ?? ""
         };
     }
 }

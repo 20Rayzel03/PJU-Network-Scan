@@ -14,6 +14,7 @@ public sealed class AppSettingsStoreTests
 
         Assert.Equal(AppLanguage.German, settings.Language);
         Assert.False(settings.ShowOfflineAddresses);
+        Assert.Equal(AppTheme.Dark, settings.Theme);
     }
 
     [Fact]
@@ -21,7 +22,7 @@ public sealed class AppSettingsStoreTests
     {
         var settingsPath = Path.Combine(Path.GetTempPath(), $"pju-settings-{Guid.NewGuid():N}.json");
         var store = new AppSettingsStore(settingsPath);
-        var expected = new AppSettings(AppLanguage.English, ShowOfflineAddresses: true);
+        var expected = new AppSettings(AppLanguage.English, ShowOfflineAddresses: true, AppTheme.Light);
 
         try
         {
@@ -38,5 +39,20 @@ public sealed class AppSettingsStoreTests
                 File.Delete(settingsPath);
             }
         }
+    }
+
+    [Theory]
+    [InlineData("{\"Language\":1,\"ShowOfflineAddresses\":true}")]
+    [InlineData("{\"Language\":1,\"ShowOfflineAddresses\":true,\"Theme\":99}")]
+    public async Task Older_or_unknown_theme_defaults_to_dark_without_losing_other_preferences(string json)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"pju-settings-{Guid.NewGuid():N}.json");
+        try
+        {
+            await File.WriteAllTextAsync(path, json);
+            var settings = await new AppSettingsStore(path).LoadAsync();
+            Assert.Equal(new AppSettings(AppLanguage.English, true, AppTheme.Dark), settings);
+        }
+        finally { File.Delete(path); }
     }
 }

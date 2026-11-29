@@ -8,33 +8,76 @@
         <local:ViewLocator/>
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PjuWindow" Color="#0f172a" />
+                    <SolidColorBrush x:Key="PjuText" Color="#e5e7eb" />
+                    <SolidColorBrush x:Key="PjuCard" Color="#111827" />
+                    <SolidColorBrush x:Key="PjuCardBorder" Color="#243244" />
+                    <SolidColorBrush x:Key="PjuInput" Color="#020617" />
+                    <SolidColorBrush x:Key="PjuInputText" Color="#f8fafc" />
+                    <SolidColorBrush x:Key="PjuInputBorder" Color="#334155" />
+                    <SolidColorBrush x:Key="PjuProgress" Color="#1e293b" />
+                    <SolidColorBrush x:Key="PjuAccent" Color="#38bdf8" />
+                    <SolidColorBrush x:Key="PjuSecondary" Color="#94a3b8" />
+                    <SolidColorBrush x:Key="PjuLogo" Color="#0f172a" />
+                    <SolidColorBrush x:Key="PjuLogoBorder" Color="#1e3a5f" />
+                    <SolidColorBrush x:Key="PjuTableHead" Color="#020617" />
+                    <SolidColorBrush x:Key="PjuDivider" Color="#1f2937" />
+                    <SolidColorBrush x:Key="PjuTableText" Color="#cbd5e1" />
+                    <SolidColorBrush x:Key="PjuNote" Color="#fbbf24" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PjuWindow" Color="#f1f5f9" />
+                    <SolidColorBrush x:Key="PjuText" Color="#172033" />
+                    <SolidColorBrush x:Key="PjuCard" Color="#ffffff" />
+                    <SolidColorBrush x:Key="PjuCardBorder" Color="#cbd5e1" />
+                    <SolidColorBrush x:Key="PjuInput" Color="#ffffff" />
+                    <SolidColorBrush x:Key="PjuInputText" Color="#172033" />
+                    <SolidColorBrush x:Key="PjuInputBorder" Color="#94a3b8" />
+                    <SolidColorBrush x:Key="PjuProgress" Color="#dbeafe" />
+                    <SolidColorBrush x:Key="PjuAccent" Color="#075985" />
+                    <SolidColorBrush x:Key="PjuSecondary" Color="#475569" />
+                    <SolidColorBrush x:Key="PjuLogo" Color="#e2e8f0" />
+                    <SolidColorBrush x:Key="PjuLogoBorder" Color="#94a3b8" />
+                    <SolidColorBrush x:Key="PjuTableHead" Color="#e2e8f0" />
+                    <SolidColorBrush x:Key="PjuDivider" Color="#cbd5e1" />
+                    <SolidColorBrush x:Key="PjuTableText" Color="#334155" />
+                    <SolidColorBrush x:Key="PjuNote" Color="#854d0e" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
         <Style Selector="Window">
-            <Setter Property="Background" Value="#0f172a" />
+            <Setter Property="Background" Value="{DynamicResource PjuWindow}" />
         </Style>
         <Style Selector="TextBlock">
-            <Setter Property="Foreground" Value="#e5e7eb" />
+            <Setter Property="Foreground" Value="{DynamicResource PjuText}" />
         </Style>
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="#111827" />
-            <Setter Property="BorderBrush" Value="#243244" />
+            <Setter Property="Background" Value="{DynamicResource PjuCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PjuCardBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Padding" Value="16" />
         </Style>
         <Style Selector="TextBox">
-            <Setter Property="Background" Value="#020617" />
-            <Setter Property="Foreground" Value="#f8fafc" />
-            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="Background" Value="{DynamicResource PjuInput}" />
+            <Setter Property="Foreground" Value="{DynamicResource PjuInputText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PjuInputBorder}" />
         </Style>
         <Style Selector="Button">
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="14,8" />
         </Style>
         <Style Selector="ProgressBar.scan-progress">
-            <Setter Property="Background" Value="#1e293b" />
-            <Setter Property="Foreground" Value="#38bdf8" />
+            <Setter Property="Background" Value="{DynamicResource PjuProgress}" />
+            <Setter Property="Foreground" Value="{DynamicResource PjuAccent}" />
             <Setter Property="MinHeight" Value="8" />
             <Setter Property="CornerRadius" Value="999" />
         </Style>
