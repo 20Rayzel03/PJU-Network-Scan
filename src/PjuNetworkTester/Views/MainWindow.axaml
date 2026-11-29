@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PjuNetworkTester.ViewModels"
+        xmlns:views="using:PjuNetworkTester.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
@@ -17,7 +18,9 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="22" RowSpacing="16">
+    <TabControl Margin="22">
+        <TabItem Header="IP-Scanner">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="0,14,0,0" RowSpacing="16">
         <Grid Grid.Row="0" ColumnDefinitions="56,*" ColumnSpacing="14">
             <Border Width="48" Height="48" CornerRadius="12" Background="#0f172a" BorderBrush="#1e3a5f" BorderThickness="1">
                 <Image Source="/Assets/pju-logo.png" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -107,4 +110,9 @@
             </Grid>
         </Border>
     </Grid>
+        </TabItem>
+        <TabItem Header="Verbindungstest">
+            <views:ConnectivityView x:Name="Connectivity" />
+        </TabItem>
+    </TabControl>
 </Window>

@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PjuNetworkTester.Views.ConnectivityView">
+    <ScrollViewer>
+        <StackPanel Margin="0,14,0,0" Spacing="12">
+            <TextBlock Text="Zwei-PC-Verbindungstest" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="Auf einem PC Empfang starten. Am anderen PC mit IPv4-Adresse, Steuerport und Einmalcode koppeln. Danach jeweils genau einen TCP- oder UDP-Port testen." TextWrapping="Wrap" />
+            <ComboBox x:Name="RoleBox" SelectedIndex="0" SelectionChanged="RoleChanged" AutomationProperties.Name="Rolle">
+                <ComboBoxItem Content="Tester" />
+                <ComboBoxItem Content="Empfänger" />
+            </ComboBox>
+            <StackPanel x:Name="ReceiverPanel" IsVisible="False" Spacing="8">
+                <TextBlock Text="Lokale Schnittstelle (IPv4)" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ComboBox x:Name="LocalAddressBox" MinWidth="250" AutomationProperties.Name="Lokale Schnittstelle" />
+                    <Button Content="Aktualisieren" Click="RefreshAddresses" />
+                </StackPanel>
+                <TextBox x:Name="ReceiverPortBox" Width="160" HorizontalAlignment="Left" Text="47070" MaxLength="5" PlaceholderText="Steuerport" AutomationProperties.Name="Steuerport Empfänger" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="StartReceiverButton" Content="Auf Verbindung warten" Click="StartReceiver" />
+                    <Button x:Name="StopReceiverButton" Content="Empfang beenden" Click="StopReceiver" IsEnabled="False" />
+                </StackPanel>
+                <TextBox x:Name="ReceiverCodeBox" IsReadOnly="True" PlaceholderText="Hier erscheint der Einmalcode" AutomationProperties.Name="Einmalcode Empfänger" />
+                <TextBlock Text="Der Code ist zwei Minuten gültig und nur zur Weitergabe an den Tester gedacht." TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="TesterPanel" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBox x:Name="PeerBox" PlaceholderText="IPv4-Adresse des Empfängers" Width="255" MaxLength="15" AutomationProperties.Name="IPv4-Adresse des Empfängers" />
+                    <TextBox x:Name="TesterPortBox" Width="160" Text="47070" MaxLength="5" PlaceholderText="Steuerport" AutomationProperties.Name="Steuerport Tester" />
+                </StackPanel>
+                <TextBox x:Name="TesterCodeBox" PlaceholderText="Einmalcode vom Empfänger" MaxLength="75" AutomationProperties.Name="Einmalcode vom Empfänger" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="ConnectButton" Content="Koppeln" Click="ConnectTester" />
+                    <Button x:Name="DisconnectButton" Content="Trennen" Click="DisconnectTester" IsEnabled="False" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ComboBox x:Name="ProtocolBox" SelectedIndex="0" AutomationProperties.Name="Testprotokoll">
+                        <ComboBoxItem Content="TCP" />
+                        <ComboBoxItem Content="UDP" />
+                    </ComboBox>
+                    <TextBox x:Name="TestPortBox" Width="160" Text="47071" MaxLength="5" PlaceholderText="Testport" AutomationProperties.Name="Testport" />
+                    <Button x:Name="TestButton" Content="Port testen" Click="TestPort" IsEnabled="False" />
+                </StackPanel>
+            </StackPanel>
+            <SelectableTextBlock x:Name="ConnectionStatus" TextWrapping="Wrap" Text="Es läuft kein Verbindungstest." />
+            <TextBlock Text="Keine Firewall-Regel wird automatisch geändert. Eine fehlende Antwort weist nicht allein auf die Firewall oder das Kabel hin." TextWrapping="Wrap" Opacity="0.75" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
