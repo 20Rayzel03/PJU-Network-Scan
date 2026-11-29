@@ -1,53 +1,51 @@
 # PJU Network Tester
 
-**PJU Network Tester** ist eine Windows-Desktop-App zur schnellen Netzwerk-Inventarisierung.
+PJU Network Tester ist eine Desktop-App für Windows und Linux. Sie hilft dir, Geräte im eigenen Netzwerk zu finden und die Verbindung zwischen zwei PCs gezielt zu prüfen.
 
-## Ziel
+- **IP-Scanner:** Findet Geräte, die auf Ping antworten, und zeigt IP-Adresse, Antwortzeit, Hostname sowie – soweit ermittelbar – MAC-Adresse und Hersteller. Die Ergebnisliste lässt sich als Excel-Datei (`.xlsx`) exportieren.
+- **Verbindungstest:** Zwei laufende App-Instanzen testen gemeinsam einen ausgewählten TCP- oder UDP-Port. Die App zeigt getrennt an, ob die Testdaten beim Empfänger ankamen und ob der Tester die Antwort erhielt.
 
-Die App scannt IP-Bereiche, pingt Adressen an, versucht Hostnamen, MAC-Adressen und Herstellerinformationen zu ermitteln und zeigt die Ergebnisse in einer übersichtlichen Tabelle an.
+## Installation
 
-## Funktionsumfang Version 1
+Lade das passende Paket aus den [GitHub-Releases](https://github.com/20Rayzel03/PJU-Network-Scan/releases) herunter. Der Zwei-PC-Verbindungstest ist in `v0.2.0` noch nicht enthalten. Für den aktuellen Quellstand gibt es eine [Build-Anleitung zum Verbindungstest](docs/two-pc-connectivity.md).
 
-- Windows Desktop-App mit `Setup.exe` Installer-Grundlage
-- dunkles Dashboard-Design angelehnt an `home.jqpollag.de`
-- App-Name: **PJU Network Tester**
-- App-/Installer-Icon aktuell vorbereitet, echtes Webseiten-Favicon folgt noch
-- Sprachen: Deutsch und Englisch
-- Sprachwechsel in der App
-- lokale Einstellungen als JSON-Datei
-- IP-Bereich-Eingabe über:
-  - `10.1.5.0/24`
-  - `10.1.5.1/24`
-  - `10.1.2.1 - 10.1.25.255`
-  - einzelne IP, z. B. `10.1.5.20`
-- Ping-Scan über den eingegebenen Bereich
-- Reverse-DNS/Hostname-Ermittlung
-- MAC-Adresse, soweit technisch möglich
-- Hersteller/OUI-Erkennung, soweit technisch möglich
-- standardmäßig nur Online-Geräte anzeigen
-- Einstellung zum Anzeigen von Offline-Adressen
-- komplett nicht erreichbare `/24`-Bereiche als zusammengefasste Tabellenzeile anzeigen
-- Export der Tabelle als Excel/XLSX
+- **Windows x64:** `PJU-Network-Tester-Setup.exe` ausführen und danach **PJU Network Tester** über das Startmenü öffnen.
+- **Linux x86_64:** `de.jqpollag.PjuNetworkTester-x86_64.flatpak` herunterladen und im Download-Ordner ausführen:
 
-## Bewusst nicht in Version 1
+  ```sh
+  flatpak install --user ./de.jqpollag.PjuNetworkTester-x86_64.flatpak
+  flatpak run de.jqpollag.PjuNetworkTester
+  ```
 
-- TCP/UDP-Zwei-PC-Verbindungstest
-- Portscanner
-- Scan-Historie
-- Vergleich alter/neuer Scans
-- Server-/Client-Modus
+  Falls die Laufzeit fehlt, kann Flatpak sie von Flathub nachladen. Für die Installation brauchst du kein `sudo` und keine zusätzlichen Flatpak-Freigaben.
 
-Diese Funktionen können später ergänzt werden, bleiben aber zunächst draußen, damit Version 1 stabil und überschaubar bleibt.
+## Geräte finden: IP-Scanner
 
-## Technik
+1. Öffne **IP-Scanner** und gib eine einzelne IPv4-Adresse (`192.168.1.20`), ein Subnetz (`192.168.1.0/24`) oder einen Bereich (`192.168.1.20 - 192.168.1.50`) ein. Ersetze die Beispiele durch Adressen aus deinem eigenen Netz.
+2. Klicke **Scan starten**. Standardmäßig siehst du nur Adressen, die auf Ping antworten. Mit **Offline-Adressen anzeigen** blendest du auch unbeantwortete Adressen ein; vollständig unbeantwortete `/24`-Netze können als eine Zeile zusammengefasst werden.
+3. Mit **Excel exportieren** speicherst du die Ergebnisliste.
 
-- C# / .NET
-- Avalonia UI
-- Inno Setup für den Windows-Installer
-- lokale Einstellungen als JSON-Datei
-- keine externe Datenbank
+Keine Ping-Antwort bedeutet nicht zwingend, dass ein Gerät ausgeschaltet ist. Es kann zum Beispiel ICMP ignorieren. Im Linux-Flatpak ist die MAC-Erkennung nicht verfügbar; deshalb kann auch der daraus abgeleitete Hersteller fehlen.
 
-Weitere Details:
+## Zwei PCs verbinden: TCP oder UDP testen
 
+Starte auf beiden Rechnern eine App-Version mit dem Reiter **Verbindungstest**. Beide PCs brauchen eine erreichbare IPv4-Verbindung im eigenen Netz.
+
+1. **PC A – Empfänger:** Wähle **Empfänger** und die IPv4-Adresse der Netzwerkschnittstelle, über die PC B dich erreichen soll. Klicke **Auf Verbindung warten**. Gib PC B die IP-Adresse, den Steuerport (Standard `47070/TCP`) und den Einmalcode privat weiter. Der Code ist zwei Minuten gültig.
+2. **PC B – Tester:** Wähle **Tester**, trage IP-Adresse, Steuerport und Einmalcode von PC A ein und klicke **Koppeln**. Klappt die Kopplung nicht, ist noch keine Aussage zum Testport möglich.
+3. **PC B – Test starten:** Wähle **TCP** oder **UDP** und einen anderen Port als den Steuerport, zum Beispiel `47071`. Klicke **Port testen**. Der Empfänger lauscht auf diesem Port nur während des Tests. Weitere Ports kannst du einzeln testen. Beende die Sitzung mit **Trennen** oder **Empfang beenden**.
+
+### Ergebnis richtig lesen
+
+- **Hin- und Rückweg bestätigt:** Die Testdaten kamen an und der Tester hat eine gültige Antwort erhalten.
+- **Nur Hinweg bestätigt:** Der Empfänger hat die Testdaten bestätigt, aber der Tester hat keine gültige Antwort erhalten. „Antwort gesendet“ bedeutet nur, dass das Senden am Empfänger gelang.
+- **Keine Bestätigung:** Fehlende Antworten oder Berichte beweisen weder eine Firewall-Sperre noch einen Kabeldefekt. Meldet der Empfänger einen belegten Port, konnte der Test auf diesem Port gar nicht starten.
+
+Wenn du prüfen willst, ob PC A seinerseits eine **neue** TCP-Verbindung zu PC B aufbauen kann, tausche die Rollen. Eine Antwort in einer bestehenden TCP-Verbindung ist dafür kein Nachweis. Die App ändert keine Firewall-Regeln. Der Verbindungstest prüft jeweils einen Port zwischen zwei gekoppelten Instanzen; er ist kein Portscanner und misst keinen Durchsatz.
+
+## Weiterführende Dokumentation
+
+- [Details zum Zwei-PC-Verbindungstest](docs/two-pc-connectivity.md)
+- [Windows-Build und Installer](docs/windows-publish-installer.md)
+- [Linux-Flatpak bauen](packaging/flatpak/README.md)
 - [Implementierungsplan](docs/implementation-plan.md)
-- [Windows Publish und Installer](docs/windows-publish-installer.md)
